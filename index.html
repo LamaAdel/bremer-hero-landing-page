@@ -44,14 +44,13 @@ svg{display:block;width:100%;height:auto}
   scale:.879;translate:0 calc(var(--w) * .035);opacity:0}
 .slot[data-d="1"] img{opacity:1}
 .slot[data-d="0"] img{opacity:1;scale:1;translate:0 0}
-@media (prefers-reduced-motion:no-preference){
-  .slot img{transition:scale .35s,translate .35s,opacity .35s}
-  .track.jump img{transition:none}
-  /* Size follows the finger: each photo is driven by its own position in the scroller.
-     The inset makes the timeline 3 photo widths long, so one step is always 25.1%. */
-  @supports ((animation-timeline:view()) and (animation-range:entry)){
-    .slot img{transition:none;animation:centre auto linear both;animation-timeline:view(inline calc(50% - var(--w) * 1.5))}
-  }
+/* The swipe is the point of this page, so it also plays when a phone asks for reduced motion */
+.slot img{transition:scale .35s,translate .35s,opacity .35s}
+.track.jump img{transition:none}
+/* Size follows the finger: each photo is driven by its own position in the scroller.
+   The inset makes the timeline 3 photo widths long, so one step is always 25.1%. */
+@supports ((animation-timeline:view()) and (animation-range:entry)){
+  .slot img{transition:none;animation:centre auto linear both;animation-timeline:view(inline calc(50% - var(--w) * 1.5))}
 }
 @keyframes centre{
   0%,12%{opacity:0;scale:.8;translate:0 calc(var(--w) * .06)}
@@ -118,7 +117,6 @@ footer span+span{margin-inline-start:1.7em}
   .pill{width:48%;height:50px;font-size:clamp(12px,3.5vw,15px)}
   footer{font-size:.8em}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -155,7 +153,6 @@ footer span+span{margin-inline-start:1.7em}
   const $ = s => document.querySelector(s);
   const track = $('.track'), status = $('.sr');
   const originals = [...track.children], N = originals.length, MID = N * Math.floor(SETS / 2);
-  const smooth = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth';
 
   // Repeat the row on both sides. Copies are hidden from screen readers.
   const copy = () => originals.map(s => {
@@ -195,9 +192,8 @@ footer span+span{margin-inline-start:1.7em}
     cancelAnimationFrame(slide);
     track.classList.add('free');   // no snapping while the script moves the row
     const from = track.scrollLeft, dist = at(target) - from, t0 = performance.now();
-    const ms = smooth() === 'instant' ? 0 : SPEED;
     const tick = now => {
-      const p = ms ? Math.max(0, Math.min(1, (now - t0) / ms)) : 1;
+      const p = Math.max(0, Math.min(1, (now - t0) / SPEED));
       // gentle start and stop; if the row is already moving, only the stop is eased
       track.scrollLeft = from + dist * (moving ? 1 - (1 - p) ** 3 : (1 - Math.cos(Math.PI * p)) / 2);
       if (p < 1) slide = requestAnimationFrame(tick); else settle();
@@ -225,7 +221,7 @@ footer span+span{margin-inline-start:1.7em}
   const move = d => go((target ?? nearest()) + d);
 
   // Autoplay: any swipe, click or key press starts the delay again
-  const busy = () => drag || touching || document.hidden || smooth() === 'instant' || $('.show').querySelector(':focus-visible');
+  const busy = () => drag || touching || document.hidden || $('.show').querySelector(':focus-visible');
   function wait() {
     clearTimeout(clock);
     clock = setTimeout(() => { if (busy()) return wait(); move(1); auto = true; }, DELAY);
