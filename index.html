@@ -289,7 +289,14 @@ footer span+span{margin-inline-start:1.7em}
     move(d);
   });
 
-  const sized = new ResizeObserver(() => { target = null; jump(settled); });
+  // Resized or rotated: drop a swipe in progress (its positions are out of date) and show its photo
+  const sized = new ResizeObserver(() => {
+    cancelAnimationFrame(slide);
+    if (target !== null) settled = MID + target % N;
+    target = null;
+    jump(settled);
+    wait();
+  });
   sized.observe(track);
   jump(settled);
   wait();
