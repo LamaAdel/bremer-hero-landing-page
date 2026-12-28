@@ -12,26 +12,27 @@
 <meta property="og:image" content="https://lamaadel.github.io/bremer-hero-landing-page/preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@600&family=Zalando+Sans+SemiExpanded:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@600;700&family=Zalando+Sans+SemiExpanded:wght@800&display=swap">
+<link rel="stylesheet" href="fonts/rama-gothic.css">
 <style>
-/* --u is one PSD pixel (artboard 1920 x 1080). --w is the width of the centred photo. */
-:root{color-scheme:dark;--red:#97241f;--u:min(calc(100vw / 1920),calc(100svh / 1080));--w:calc(var(--u) * 546);--step:calc(var(--w) * 1.0046)}
+/* --u is one design pixel. --w is the width of the centred photo, --side the size of the photos beside it. */
+:root{color-scheme:dark;--red:#97241f;--u:min(calc(100vw / 1920),calc(100svh / 1080));--w:calc(var(--u) * 546);--step:calc(var(--w) * 1.0046);--side:.879;--drop:.035}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#000;color:#fff;font:600 max(11px,calc(var(--u) * 14))/1 "Zalando Sans Expanded","Arial Black",sans-serif;overflow:hidden}
 .paper{position:fixed;inset:0;background:url(img/paper.webp) center/cover;opacity:.35}
 .panel{position:fixed;inset:calc(var(--u) * 23) calc(var(--u) * 30);background:#000}
 .stage{position:absolute;inset:0;margin:auto;width:calc(var(--u) * 1920);height:calc(var(--u) * 1080)}
-.stage>*,.track,.badge,.nav{position:absolute}
+.stage>*,.track,.nav{position:absolute}
 .show{inset:0}
 svg{display:block;width:100%;height:auto}
 :focus-visible{outline:2px solid #fff;outline-offset:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Carousel: a native scroller, so touch and trackpad swipes need no script */
-.track{left:calc(var(--u) * 140);width:calc(var(--u) * 1640);top:calc(var(--u) * 157);
+.track{
   /* photos fade out before they reach the arrows */
-  --fade:calc(var(--u) * 31);mask-image:linear-gradient(90deg,#0000,#000 var(--fade),#000 calc(100% - var(--fade)),#0000);
+  mask-image:linear-gradient(90deg,#0000,#000 var(--fade),#000 calc(100% - var(--fade)),#0000);
   margin:0;padding:0 0 calc(var(--w) * .05);list-style:none;display:flex;overflow:auto hidden;
   scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x;
   cursor:grab;user-select:none;-webkit-user-select:none}
@@ -41,33 +42,38 @@ svg{display:block;width:100%;height:auto}
 .track:focus-visible{outline-offset:-2px}
 .slot{flex:0 0 var(--step);scroll-snap-align:center;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
 .slot img{display:block;width:var(--w);aspect-ratio:546/683;object-fit:cover;-webkit-user-drag:none;
-  scale:.879;translate:0 calc(var(--w) * .035);opacity:0}
+  scale:var(--side);translate:0 calc(var(--w) * var(--drop));opacity:0}
 .slot[data-d="1"] img{opacity:1}
 .slot[data-d="0"] img{opacity:1;scale:1;translate:0 0}
 /* The swipe is the point of this page, so it also plays when a phone asks for reduced motion */
 .slot img{transition:scale .35s,translate .35s,opacity .35s}
 .track.jump img{transition:none}
 /* Size follows the finger: each photo is driven by its own position in the scroller.
-   The inset makes the timeline 3 photo widths long, so one step is always 25.1%. */
+   The inset sizes the timeline so that one step is always 25.1% of it. */
 @supports ((animation-timeline:view()) and (animation-range:entry)){
-  .slot img{transition:none;animation:centre auto linear both;animation-timeline:view(inline calc(50% - var(--w) * 1.5))}
+  .slot img{transition:none;animation:centre auto linear both;animation-timeline:view(inline calc(50% - (var(--step) / .251 - var(--w)) / 2))}
 }
 @keyframes centre{
-  0%,12%{opacity:0;scale:.8;translate:0 calc(var(--w) * .06)}
-  24.9%{opacity:1;scale:.879;translate:0 calc(var(--w) * .035)}
+  0%,12%{opacity:0;scale:calc(var(--side) * .91);translate:0 calc(var(--w) * .06)}
+  24.9%{opacity:1;scale:var(--side);translate:0 calc(var(--w) * var(--drop))}
   50%{opacity:1;scale:1;translate:0 0}
-  75.1%{opacity:1;scale:.879;translate:0 calc(var(--w) * .035)}
-  88%,100%{opacity:0;scale:.8;translate:0 calc(var(--w) * .06)}
+  75.1%{opacity:1;scale:var(--side);translate:0 calc(var(--w) * var(--drop))}
+  88%,100%{opacity:0;scale:calc(var(--side) * .91);translate:0 calc(var(--w) * .06)}
 }
 
-.badge{left:calc(var(--u) * 920.5);top:calc(var(--u) * 134.4);width:calc(var(--u) * 78);height:calc(var(--u) * 56.1);
-  background:#000;padding:calc(var(--u) * 15.9) calc(var(--u) * 15) 0;pointer-events:none}
+/* "New items": each word sits on a black block that cuts the corner of a photo. --n is its scale */
+.new{--red:#8c231e;position:absolute;z-index:1;margin:0;pointer-events:none;
+  font:700 calc(var(--n) * 173.7)/1 "Rama Gothic C","League Gothic",Impact,sans-serif;text-transform:uppercase;white-space:nowrap}
+.new::before{content:"";position:absolute;left:calc(var(--n) * 28);top:calc(var(--n) * .65);width:calc(var(--n) * 31);height:calc(var(--n) * 26.9);background:var(--red);clip-path:polygon(0 0,100% 0,50% 100%)}
+.new span{display:block;width:max-content;background:#000}
+.new span:first-child{margin-left:calc(var(--n) * 80.2);padding-right:calc(var(--n) * 23.8);height:calc(var(--n) * 149.6);line-height:calc(var(--n) * 132.7)}
+.new span:last-child{margin-left:calc(var(--n) * -2.8);padding-right:calc(var(--n) * 19.2);height:calc(var(--n) * 134.4);line-height:calc(var(--n) * 105.5);color:var(--red)}
 
-h1{left:calc(var(--u) * 752.5);top:calc(var(--u) * 860.8);width:calc(var(--u) * 422);margin:0;color:#000;
+h1{width:calc(var(--u) * 422);margin:0;color:#000;
   font:800 calc(var(--u) * 59.5)/calc(var(--u) * 48.9) "Zalando Sans SemiExpanded","Arial Black",sans-serif;text-transform:uppercase}
 h1 span{display:block;width:max-content;padding:0 calc(var(--u) * 9);word-spacing:.09em;margin:0 auto calc(var(--u) * -1.6);background:var(--red);white-space:nowrap;text-align:center}
 
-.pill{left:calc(var(--u) * 1341);top:calc(var(--u) * 890.7);width:calc(var(--u) * 334.9);height:calc(var(--u) * 77.6);
+.pill{
   border:max(1.5px,calc(var(--u) * 2)) solid #fff;border-radius:99px;display:flex;align-items:center;justify-content:center;
   color:#fff;font-size:max(12px,calc(var(--u) * 24));letter-spacing:-.03em;word-spacing:.15em;text-transform:uppercase;text-decoration:none;white-space:nowrap;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
@@ -78,7 +84,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:99p
 /* Arrows sit at the two sides of the screen, beside the photos */
 .nav{inset:0;pointer-events:none}
 .nav>*{position:absolute;pointer-events:auto}
-.arrow{--a:max(44px,calc(var(--u) * 77.6));--x:calc(var(--u) * 118 - var(--a) / 2);left:var(--x);top:calc(var(--u) * 517.5 - var(--a) / 2);
+.arrow{--a:max(44px,calc(var(--u) * 77.6));left:var(--x);
   width:var(--a);height:var(--a)}
 .arrow.next{left:auto;right:var(--x)}
 .arrow svg{width:max(30px,calc(var(--u) * 50));overflow:visible}  /* drawn size; the tap area stays at least 44px */
@@ -87,42 +93,46 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:99p
 .arrow:active{opacity:.6}
 .arrow:hover path{translate:3px 0}.arrow.prev:hover path{translate:-3px 0}
 
-footer{left:calc(var(--u) * 172.5);top:calc(var(--u) * 954);translate:0 -50%;width:calc(var(--u) * 479);min-width:max-content;
-  display:flex;justify-content:space-between;gap:1.6em;letter-spacing:-.05em;word-spacing:.18em;white-space:nowrap;text-transform:uppercase}
-footer span+span{margin-inline-start:1.7em}
-
-/* Phones, tablets and narrow panes: same pieces, stacked */
-@media (max-width:760px),(max-aspect-ratio:11/10){
-  :root{--u:min(calc(100vw / 500),calc(100svh / 960));--w:min(56vw,44svh)}
-  body{font-size:clamp(10.5px,2.9vw,15px)}
-  .panel{inset:12px}
-  .stage{width:100%;height:100%;padding:calc(12px + 3.4svh) 12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-  .stage>*,.track{position:relative;inset:auto;flex:none}
-  .track{width:calc(100% - 144px);margin-inline:auto;--fade:20px}
-  .badge{position:absolute;left:50%;top:0;translate:-50% -66%}
-  .show{width:100%}
-  .nav{position:static}
-  .show,h1,footer{margin-top:auto}
-  .stage>h1,.stage>.pill{top:calc(var(--u) * -28)}  /* headline and button sit a little closer to the photos */
-  .pill{margin:max(16px,calc(var(--u) * 22)) 0 0;width:max(180px,calc(var(--u) * 300));height:max(50px,calc(var(--u) * 70))}
-  .arrow{--a:50px;--x:25px;top:calc(var(--w) * .66 - 25px)}
-  footer{translate:none;width:calc(100% - 32px);margin-bottom:auto}
+/* Desktop: Bremer_Landing_Page (1).psd, artboard 1915 x 1080 */
+@media (min-width:760.02px) and (min-aspect-ratio:1101/1000){
+  :root{--red:#8c231e;--u:min(calc(100vw / 1915),calc(100svh / 1080));--w:calc(var(--u) * 569);--step:calc(var(--w) * .972);--side:.8172;--drop:.0343}
+  .panel{inset:calc(var(--u) * 23) calc(var(--u) * 30) calc(var(--u) * 23) calc(var(--u) * 25)}
+  .stage{width:calc(var(--u) * 1915)}
+  .track{left:calc(var(--u) * 140);width:calc(var(--u) * 1627);top:calc(var(--u) * 185);--fade:calc(var(--u) * 27)}
+  .new{--n:var(--u);left:calc(var(--u) * 71);top:calc(var(--u) * 144)}
+  .arrow{--x:calc(var(--u) * 104.5 - var(--a) / 2);top:calc(var(--u) * 540.5 - var(--a) / 2)}
+  .arrow.next{right:calc(var(--u) * 118 - var(--a) / 2)}
+  .arrow svg{width:max(34px,calc(var(--u) * 63));scale:1 1.25}
+  h1{left:calc(var(--u) * 761.6);top:calc(var(--u) * 855.5);width:calc(var(--u) * 380.4);font:700 calc(var(--u) * 52)/1 "Zalando Sans Expanded","Arial Black",sans-serif}
+  h1 span{position:relative;height:calc(var(--u) * 59.2);padding:calc(var(--u) * 6) calc(var(--u) * 12) 0;margin:0 auto;letter-spacing:.063em}
+  h1 span:first-child{z-index:1;height:calc(var(--u) * 46.2);padding-top:calc(var(--u) * 5);letter-spacing:.05em;word-spacing:.17em}
+  .pill{left:calc(var(--u) * 1335.4);top:calc(var(--u) * 886);width:calc(var(--u) * 329.4);height:calc(var(--u) * 76.4)}
 }
-/* Phones: part of the left and right photos shows, with the arrows just outside them */
-@media (max-width:559px){
-  :root{--w:min(64.1vw,46svh);--step:calc(var(--w) * .97)}
-  .track{width:calc(100% - 44px);--fade:6px}
-  .arrow svg{width:30px}
-  .arrow{--a:44px;--x:-11px;top:calc(var(--w) * .66 - 22px)}
-  .pill{width:48%;height:50px;font-size:clamp(12px,3.5vw,15px)}
-  footer{font-size:.8em}
+
+/* Phones, tablets and narrow panes: Mobile_Version (1).psd, artboard 1080 x 1920.
+   --x is the height left over on screens taller than the artboard. */
+@media (max-width:760px),(max-aspect-ratio:11/10){
+  :root{--u:min(calc(100vw / 1080),calc(100svh / 1920));--x:max(0px,calc(100svh - var(--u) * 1920));--w:calc(var(--u) * 716)}
+  .panel{inset:calc(var(--u) * 54) calc(var(--u) * 41)}
+  .stage{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .stage>*,.track{position:relative;inset:auto;flex:none}
+  .show{width:100%;padding-top:calc(var(--u) * 152)}
+  .track{width:100%;--fade:0px}
+  /* the design has it 152 above the photo; 56 more keeps it clear of the names on the photos */
+  .new{--n:calc(var(--u) * 1.1236);left:calc(50% - var(--u) * 358);top:calc(var(--u) * -56)}
+  /* arrows stand in the black gaps between the photos */
+  .arrow{--a:44px;--x:calc(50% - var(--u) * 381.5 - 22px);top:calc(var(--u) * 600 - 22px)}
+  .arrow svg{width:max(24px,calc(var(--u) * 76));scale:1 1.25}
+  h1{width:auto;margin-top:calc(var(--u) * 60 + var(--x) * .14);font-size:calc(var(--u) * 114);line-height:calc(var(--u) * 93.9)}
+  h1 span{padding:0 calc(var(--u) * 18);margin-bottom:calc(var(--u) * -3)}
+  .pill{margin-top:calc(var(--u) * 88 + var(--x) * .08);width:max(150px,calc(var(--u) * 333));height:max(44px,calc(var(--u) * 75.6));font-size:max(13px,calc(var(--u) * 25))}
 }
 </style>
 </head>
 <body>
 <div class="paper"></div><div class="panel"></div>
 <main class="stage">
-  <section class="show" aria-roledescription="carousel" aria-label="Dishes">
+  <section class="show" aria-roledescription="carousel" aria-label="New items">
     <ul class="track" tabindex="0" aria-label="Dish photos, swipe or use the arrow keys">
       <li class="slot"><img src="img/burger.webp" alt="OG Burger: double cheeseburger with lettuce, pickles and sauce" draggable="false"></li>
       <li class="slot"><img src="img/chicken.webp" alt="Nashville Tenders: red fried chicken tenders on toast with pickles and dip" draggable="false"></li>
@@ -132,7 +142,7 @@ footer span+span{margin-inline-start:1.7em}
       <li class="slot"><img src="img/saltin-up.webp" alt="Saltin' Up: layered cream dessert with caramel sauce pouring over a crumble top" draggable="false"></li>
       <li class="slot"><img src="img/tres-leches.webp" alt="Tres Leches: milk-soaked sponge cake with toasted meringue and caramel" draggable="false"></li>
     </ul>
-    <div class="badge"><svg viewBox="0 0 47.885 25.172" aria-hidden="true"><path fill-rule="evenodd" fill="#97241F" d="M6.454 19.498L6.454 5.674L15.141 5.674C17.869 5.674 19.244 7.694 19.244 9.924C19.244 10.808 18.911 11.692 18.266 12.365C19.265 13.059 19.744 14.111 19.744 15.226C19.744 17.478 18.369 19.498 15.620 19.498L6.454 19.498ZM9.620 11.103L15.141 11.103C15.744 11.103 16.077 10.661 16.077 10.050L16.077 9.671C16.077 9.040 15.744 8.619 15.141 8.619L9.620 8.619L9.620 11.103ZM9.620 16.552L15.620 16.552C16.224 16.552 16.599 16.111 16.599 15.500L16.599 15.100C16.599 14.469 16.224 14.049 15.620 14.049L9.620 14.049L9.620 16.552Z"/><path fill-rule="evenodd" fill="#97241F" d="M28.551 19.498L28.551 5.674L37.988 5.674C40.738 5.674 42.092 7.694 42.092 9.924C42.092 11.797 41.049 13.523 38.987 13.943C39.050 14.049 39.134 14.132 39.175 14.238L42.300 19.498L38.737 19.498L35.529 14.049L31.718 14.049L31.718 19.498L28.551 19.498ZM31.718 11.103L37.988 11.103C38.592 11.103 38.925 10.661 38.925 10.050L38.925 9.671C38.925 9.040 38.592 8.619 37.988 8.619L31.718 8.619L31.718 11.103Z"/><path fill-rule="evenodd" fill="#97241F" d="M12.461 25.172C5.591 25.172 0.000 19.526 0.000 12.586C0.000 5.646 5.591 0.000 12.461 0.000C19.332 0.000 24.921 5.646 24.921 12.586C24.921 19.526 19.332 25.172 12.461 25.172ZM12.461 1.975C6.668 1.975 1.955 6.735 1.955 12.586C1.955 18.437 6.668 23.197 12.461 23.197C18.253 23.197 22.965 18.437 22.965 12.586C22.965 6.735 18.253 1.975 12.461 1.975Z"/><path fill-rule="evenodd" fill="#97241F" d="M35.426 25.172C28.556 25.172 22.965 19.526 22.965 12.586C22.965 5.646 28.556 0.000 35.426 0.000C42.297 0.000 47.885 5.646 47.885 12.586C47.885 19.526 42.297 25.172 35.426 25.172ZM35.426 1.975C29.633 1.975 24.921 6.735 24.921 12.586C24.921 18.437 29.633 23.197 35.426 23.197C41.218 23.197 45.931 18.437 45.931 12.586C45.931 6.735 41.218 1.975 35.426 1.975Z"/></svg></div>
+    <h2 class="new"><span>New</span> <span>Items</span></h2>
     <div class="nav">
       <button class="arrow prev" id="prev" aria-label="Previous photo"><svg viewBox="0 0 57 57" aria-hidden="true"><path d="M39 12 18 28.5 39 45"/></svg></button>
       <button class="arrow next" id="next" aria-label="Next photo"><svg viewBox="0 0 57 57" aria-hidden="true"><path d="M18 12 39 28.5 18 45"/></svg></button>
@@ -141,7 +151,6 @@ footer span+span{margin-inline-start:1.7em}
   </section>
   <h1><span>Out for</span> <span>Delivery</span></h1>
   <a class="pill" href="https://order.bremer-eg.com/">Order now</a>
-  <footer><span>Qualität hat einen Namen</span><div><span>Bremer</span><span>© 2027</span></div></footer>
 </main>
 <script type="module">
 {
