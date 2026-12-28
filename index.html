@@ -212,6 +212,9 @@ footer span+span{margin-inline-start:1.7em}
     if (target !== null && Math.abs(track.scrollLeft - at(target)) > 2) return;  // an older scroll ended
     cancelAnimationFrame(slide);
     const i = nearest(), home = MID + i % N;
+    // Already resting here. Moving again would only undo the browser's pixel rounding, which fires
+    // another scrollend and restarts the delay forever (seen at 125% and 150% display scaling).
+    if (target === null && i === settled && i === shown && Math.abs(track.scrollLeft - at(i)) <= 2) return;
     target = null;
     jump(home);
     if (home !== settled) { settled = home; if (!auto) status.textContent = `Photo ${i % N + 1} of ${N}`; }
@@ -221,7 +224,7 @@ footer span+span{margin-inline-start:1.7em}
   const move = d => go((target ?? nearest()) + d);
 
   // Autoplay: any swipe, click or key press starts the delay again
-  const busy = () => drag || touching || document.hidden || $('.show').querySelector(':focus-visible');
+  const busy = () => drag || touching || document.hidden;
   function wait() {
     clearTimeout(clock);
     clock = setTimeout(() => { if (busy()) return wait(); move(1); auto = true; }, DELAY);
