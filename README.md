@@ -1,6 +1,6 @@
 # Bremer landing page
 
-Live page: https://abdallahkhaliid.github.io/bremer-landing-page/
+Live page: https://lamaadel.github.io/bremer-hero-landing-page/
 
 A single static page, no build step. Open `index.html` through any web server.
 
